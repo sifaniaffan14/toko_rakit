@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, Sesi, sesi } from '../api';
+import PasswordInput from './PasswordInput';
 
 export default function LoginPage() {
   const nav = useNavigate();
@@ -50,7 +51,7 @@ export default function LoginPage() {
         <label>Email</label>
         <input type="email" value={form.email} onChange={ubah('email')} required />
         <label>Password</label>
-        <input type="password" value={form.password} onChange={ubah('password')} minLength={mode === 'daftar' ? 8 : 1} required />
+        <PasswordInput value={form.password} onChange={ubah('password')} minLength={mode === 'daftar' ? 8 : 1} required />
         {galat && <div className="galat">{galat}</div>}
         <button className="btn" disabled={loading}>
           {loading ? 'Memproses…' : mode === 'login' ? 'Masuk' : 'Daftar gratis'}

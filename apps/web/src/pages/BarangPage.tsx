@@ -41,6 +41,17 @@ function bersihkanAngkaStr(e: ChangeEvent<HTMLInputElement>): string {
 
 const formatRibuan = (n: number) => n.toLocaleString('id-ID');
 
+const PALET_AVATAR = ['#0f766e', '#f59e0b', '#2563eb', '#7c3aed', '#db2777', '#059669'];
+function warnaAvatar(teks: string): string {
+  let h = 0;
+  for (let i = 0; i < teks.length; i++) h = (h * 31 + teks.charCodeAt(i)) >>> 0;
+  return PALET_AVATAR[h % PALET_AVATAR.length];
+}
+function inisial(nama: string): string {
+  const kata = nama.trim().split(/\s+/);
+  return ((kata[0]?.[0] ?? '') + (kata[1]?.[0] ?? kata[0]?.[1] ?? '')).toUpperCase() || '?';
+}
+
 /** Untuk field harga: buang semua yang bukan digit, lalu paksa tampilan DOM ikut format titik ribuan. */
 function bersihkanHarga(e: ChangeEvent<HTMLInputElement>): number {
   const digit = e.target.value.replace(/\D/g, '');
@@ -195,7 +206,7 @@ export default function BarangPage() {
       </div>
       {galat && !form && <div className="galat">{galat}</div>}
 
-      <table>
+      <table className="barang-tabel">
         <thead>
           <tr>
             <th>Barang</th>
@@ -236,6 +247,40 @@ export default function BarangPage() {
           )}
         </tbody>
       </table>
+
+      <div className="barang-cards">
+        {barang.map((b) => (
+          <div key={b.id} className="barang-card">
+            <div className="bc-top">
+              <div className="avatar" style={{ background: warnaAvatar(b.nama) }}>
+                {inisial(b.nama)}
+              </div>
+              <div className="bc-info">
+                <b>{b.nama}</b>
+                <div className="muted">
+                  {b.sku}
+                  {b.kategori ? ` · ${b.kategori.nama}` : ''}
+                </div>
+              </div>
+              <div className="bc-stok">
+                <div className={b.stok <= b.stokMinimum ? 'stok-badge low' : 'stok-badge'}>
+                  {b.stok} {b.satuan?.nama}
+                </div>
+                <div className="muted">{rupiah(b.hargaJual)}</div>
+              </div>
+            </div>
+            <div className="bc-aksi">
+              <button className="btn alt sm" onClick={() => setMutasiModal({ barang: b, jenis: 'MASUK', qty: '', galat: '' })}>
+                + Masuk
+              </button>
+              <button className="btn alt sm" onClick={() => setMutasiModal({ barang: b, jenis: 'KELUAR', qty: '', galat: '' })}>
+                − Keluar
+              </button>
+            </div>
+          </div>
+        ))}
+        {barang.length === 0 && <div className="muted">Belum ada barang.</div>}
+      </div>
 
       {form && (
         <div className="modal" onClick={() => setForm(null)}>

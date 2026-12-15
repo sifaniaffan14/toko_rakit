@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { sesi } from './api';
@@ -20,6 +20,7 @@ function Layout({ children }: { children: React.ReactNode }) {
   const s = sesi.get()!;
   const nav = useNavigate();
   const { modul, muat, reset } = useModul();
+  const [sheet, setSheet] = useState(false);
   useEffect(() => {
     if (!modul) muat().catch(() => {});
   }, [modul, muat]);
@@ -27,6 +28,40 @@ function Layout({ children }: { children: React.ReactNode }) {
   // Menu milik modul hanya muncul bila modulnya aktif
   const menuModul = (modul ?? []).filter((m) => m.aktif && m.menu);
   const pemilik = s.user.role === 'PEMILIK';
+
+  function keluar() {
+    sesi.clear();
+    reset();
+    nav('/login');
+  }
+
+  const menuLainnya = (
+    <>
+      {menuModul.length > 0 && <div className="grp">MODUL</div>}
+      {menuModul.map((m) => (
+        <NavLink key={m.kode} to={m.menu!.path} onClick={() => setSheet(false)}>
+          {m.menu!.label}
+        </NavLink>
+      ))}
+      {pemilik && (
+        <>
+          <div className="grp">PENGATURAN</div>
+          <NavLink to="/pengaturan/kolom" onClick={() => setSheet(false)}>
+            Kolom Tambahan
+          </NavLink>
+          <NavLink to="/pengaturan/modul" onClick={() => setSheet(false)}>
+            Modul
+          </NavLink>
+          <NavLink to="/pengaturan/struk" onClick={() => setSheet(false)}>
+            Template Struk
+          </NavLink>
+          <NavLink to="/pengaturan/user" onClick={() => setSheet(false)}>
+            User & Akses
+          </NavLink>
+        </>
+      )}
+    </>
+  );
 
   return (
     <div className="app">
@@ -40,34 +75,50 @@ function Layout({ children }: { children: React.ReactNode }) {
         <NavLink to="/stok">Stok Masuk/Keluar</NavLink>
         <NavLink to="/laporan">Laporan</NavLink>
 
-        {menuModul.length > 0 && <div className="grp">MODUL</div>}
-        {menuModul.map((m) => (
-          <NavLink key={m.kode} to={m.menu!.path}>
-            {m.menu!.label}
-          </NavLink>
-        ))}
+        {menuLainnya}
 
-        {pemilik && (
-          <>
-            <div className="grp">PENGATURAN</div>
-            <NavLink to="/pengaturan/kolom">Kolom Tambahan</NavLink>
-            <NavLink to="/pengaturan/modul">Modul</NavLink>
-            <NavLink to="/pengaturan/struk">Template Struk</NavLink>
-            <NavLink to="/pengaturan/user">User & Akses</NavLink>
-          </>
-        )}
-        <button
-          className="keluar"
-          onClick={() => {
-            sesi.clear();
-            reset();
-            nav('/login');
-          }}
-        >
+        <button className="keluar" onClick={keluar}>
           Keluar ({s.user.nama})
         </button>
       </aside>
       <main className="main">{children}</main>
+
+      <nav className="bottombar">
+        <NavLink to="/dashboard" className="bb-item">
+          <span>🏠</span>Dashboard
+        </NavLink>
+        <NavLink to="/barang" className="bb-item">
+          <span>📦</span>Barang
+        </NavLink>
+        <NavLink to="/stok" className="bb-item">
+          <span>🔄</span>Stok
+        </NavLink>
+        <NavLink to="/laporan" className="bb-item">
+          <span>📊</span>Laporan
+        </NavLink>
+        <button type="button" className="bb-item" onClick={() => setSheet(true)}>
+          <span>☰</span>Lainnya
+        </button>
+      </nav>
+
+      {sheet && (
+        <div className="sheet-overlay" onClick={() => setSheet(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-handle" />
+            <div className="toko">{s.user.namaToko}</div>
+            {menuLainnya}
+            <button
+              className="keluar"
+              onClick={() => {
+                setSheet(false);
+                keluar();
+              }}
+            >
+              Keluar ({s.user.nama})
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

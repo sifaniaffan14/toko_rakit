@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api, Role, sesi } from '../api';
+import PasswordInput from './PasswordInput';
 
 interface UserToko {
   id: string;
@@ -85,7 +86,7 @@ export default function UsersPage() {
           <label>Email</label>
           <input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} required />
           <label>Password (min. 8 karakter)</label>
-          <input type="password" minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
+          <PasswordInput minLength={8} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
           <label>Role</label>
           <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as 'ADMIN' | 'KASIR' })}>
             <option value="KASIR">Kasir</option>

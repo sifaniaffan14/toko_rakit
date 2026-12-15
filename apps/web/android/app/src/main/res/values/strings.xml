@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TokoRakit</string>
+    <string name="title_activity_main">TokoRakit</string>
+    <string name="package_name">com.tokorakit.app</string>
+    <string name="custom_url_scheme">com.tokorakit.app</string>
+</resources>
