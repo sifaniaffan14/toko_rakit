@@ -1,15 +1,33 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { sesi } from './api';
+import { ModulProvider, useModul } from './modul';
 import BarangPage from './pages/BarangPage';
+import DashboardPage from './pages/DashboardPage';
 import KolomPage from './pages/KolomPage';
+import LaporanPage from './pages/LaporanPage';
 import LoginPage from './pages/LoginPage';
+import ModulPage from './pages/ModulPage';
+import OpnamePage from './pages/OpnamePage';
+import SegeraHadirPage from './pages/SegeraHadirPage';
+import StokPage from './pages/StokPage';
+import StrukPage from './pages/StrukPage';
+import UsersPage from './pages/UsersPage';
 import './style.css';
 
 function Layout({ children }: { children: React.ReactNode }) {
   const s = sesi.get()!;
   const nav = useNavigate();
+  const { modul, muat, reset } = useModul();
+  useEffect(() => {
+    if (!modul) muat().catch(() => {});
+  }, [modul, muat]);
+
+  // Menu milik modul hanya muncul bila modulnya aktif
+  const menuModul = (modul ?? []).filter((m) => m.aktif && m.menu);
+  const pemilik = s.user.role === 'PEMILIK';
+
   return (
     <div className="app">
       <aside className="side">
@@ -17,17 +35,32 @@ function Layout({ children }: { children: React.ReactNode }) {
           Toko<span>Rakit</span>
         </div>
         <div className="toko">{s.user.namaToko}</div>
+        <NavLink to="/dashboard">Dashboard</NavLink>
         <NavLink to="/barang">Data Barang</NavLink>
-        {s.user.role === 'PEMILIK' && (
+        <NavLink to="/stok">Stok Masuk/Keluar</NavLink>
+        <NavLink to="/laporan">Laporan</NavLink>
+
+        {menuModul.length > 0 && <div className="grp">MODUL</div>}
+        {menuModul.map((m) => (
+          <NavLink key={m.kode} to={m.menu!.path}>
+            {m.menu!.label}
+          </NavLink>
+        ))}
+
+        {pemilik && (
           <>
             <div className="grp">PENGATURAN</div>
             <NavLink to="/pengaturan/kolom">Kolom Tambahan</NavLink>
+            <NavLink to="/pengaturan/modul">Modul</NavLink>
+            <NavLink to="/pengaturan/struk">Template Struk</NavLink>
+            <NavLink to="/pengaturan/user">User & Akses</NavLink>
           </>
         )}
         <button
           className="keluar"
           onClick={() => {
             sesi.clear();
+            reset();
             nav('/login');
           }}
         >
@@ -42,19 +75,61 @@ function Layout({ children }: { children: React.ReactNode }) {
 function Wajib({ children, pemilik }: { children: React.ReactNode; pemilik?: boolean }) {
   const s = sesi.get();
   if (!s) return <Navigate to="/login" replace />;
-  if (pemilik && s.user.role !== 'PEMILIK') return <Navigate to="/barang" replace />;
+  if (pemilik && s.user.role !== 'PEMILIK') return <Navigate to="/dashboard" replace />;
   return <Layout>{children}</Layout>;
 }
+
+/** Halaman milik modul: kalau modulnya belum aktif, arahkan ke halaman Modul. */
+function HalamanModul({ kode, children }: { kode: string; children: React.ReactNode }) {
+  const { modul, aktif } = useModul();
+  if (!modul) return <div className="muted">Memuat…</div>;
+  if (!aktif(kode))
+    return (
+      <div className="kosong">
+        <h2>Modul belum aktif</h2>
+        <p>Aktifkan dulu modul ini di menu Pengaturan → Modul.</p>
+      </div>
+    );
+  return <>{children}</>;
+}
+
+const segera = (kode: string, judul: string) => (
+  <Wajib>
+    <HalamanModul kode={kode}>
+      <SegeraHadirPage judul={judul} />
+    </HalamanModul>
+  </Wajib>
+);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/barang" element={<Wajib><BarangPage /></Wajib>} />
-        <Route path="/pengaturan/kolom" element={<Wajib pemilik><KolomPage /></Wajib>} />
-        <Route path="*" element={<Navigate to="/barang" replace />} />
-      </Routes>
+      <ModulProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<Wajib><DashboardPage /></Wajib>} />
+          <Route path="/barang" element={<Wajib><BarangPage /></Wajib>} />
+          <Route path="/stok" element={<Wajib><StokPage /></Wajib>} />
+          <Route path="/laporan" element={<Wajib><LaporanPage /></Wajib>} />
+
+          <Route path="/pengaturan/kolom" element={<Wajib pemilik><KolomPage /></Wajib>} />
+          <Route path="/pengaturan/modul" element={<Wajib pemilik><ModulPage /></Wajib>} />
+          <Route path="/pengaturan/struk" element={<Wajib pemilik><StrukPage /></Wajib>} />
+          <Route path="/pengaturan/user" element={<Wajib pemilik><UsersPage /></Wajib>} />
+
+          {/* Halaman modul */}
+          <Route
+            path="/modul/stok-opname"
+            element={<Wajib><HalamanModul kode="stok_opname"><OpnamePage /></HalamanModul></Wajib>}
+          />
+          <Route path="/modul/barcode" element={segera('barcode_label', 'Barcode & Label')} />
+          <Route path="/modul/kasir" element={segera('kasir_pos', 'Kasir (POS)')} />
+          <Route path="/modul/supplier" element={segera('supplier', 'Supplier & Pembelian')} />
+          <Route path="/modul/gudang" element={segera('multi_gudang', 'Multi-gudang')} />
+
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </ModulProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

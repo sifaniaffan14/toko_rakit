@@ -67,3 +67,23 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
 }
 
 export const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID');
+
+export interface Modul {
+  kode: string;
+  nama: string;
+  deskripsi: string;
+  hargaBulanan: number;
+  menu?: { path: string; label: string };
+  siap: boolean;
+  aktif: boolean;
+}
+export interface Mutasi {
+  id: string;
+  jenis: 'MASUK' | 'KELUAR' | 'PENYESUAIAN';
+  qty: number;
+  stokSetelah: number;
+  catatan: string | null;
+  createdAt: string;
+  barang: { nama: string; sku: string };
+  user: { nama: string };
+}

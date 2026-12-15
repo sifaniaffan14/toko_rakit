@@ -20,3 +20,7 @@ export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);
 export const CurrentUser = createParamDecorator((_: unknown, ctx: ExecutionContext): UserAktif => {
   return ctx.switchToHttp().getRequest().user;
 });
+
+export const BUTUH_MODUL = 'butuhModul';
+/** Endpoint hanya bisa dipakai jika toko sudah mengaktifkan modul ini, mis. @ButuhModul('stok_opname'). */
+export const ButuhModul = (kode: string) => SetMetadata(BUTUH_MODUL, kode);

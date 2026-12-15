@@ -3,7 +3,7 @@ import { api, Barang, CustomField, rupiah, sesi } from '../api';
 import FieldInput from './FieldInput';
 
 type Satuan = { id: string; nama: string };
-const kosong = { sku: '', nama: '', barcode: '', satuanId: '', hargaJual: 0, stokMinimum: 0, stokAwal: 0 };
+const kosong = { sku: '', nama: '', barcode: '', satuanId: '', hargaBeli: 0, hargaJual: 0, stokMinimum: 0, stokAwal: 0 };
 
 export default function BarangPage() {
   const role = sesi.get()!.user.role;
@@ -129,22 +129,24 @@ export default function BarangPage() {
         <div className="modal" onClick={() => setForm(null)}>
           <form className="panel" onClick={(e) => e.stopPropagation()} onSubmit={simpan}>
             <h3>Tambah barang</h3>
-            <div className="dua">
-              <div>
-                <label>SKU</label>
-                <input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} required />
-              </div>
-              <div>
-                <label>Barcode</label>
-                <input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
-              </div>
-            </div>
+            <label>SKU</label>
+            <input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} required />
             <label>Nama barang</label>
             <input value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} required />
             <div className="dua">
               <div>
+                <label>Harga beli (Rp)</label>
+                <input type="number" min={0} value={form.hargaBeli} onChange={(e) => setForm({ ...form, hargaBeli: +e.target.value })} />
+              </div>
+              <div>
                 <label>Harga jual (Rp)</label>
                 <input type="number" min={0} value={form.hargaJual} onChange={(e) => setForm({ ...form, hargaJual: +e.target.value })} />
+              </div>
+            </div>
+            <div className="dua">
+              <div>
+                <label>Stok awal</label>
+                <input type="number" min={0} value={form.stokAwal} onChange={(e) => setForm({ ...form, stokAwal: +e.target.value })} />
               </div>
               <div>
                 <label>Satuan</label>
@@ -160,12 +162,12 @@ export default function BarangPage() {
             </div>
             <div className="dua">
               <div>
-                <label>Stok awal</label>
-                <input type="number" min={0} value={form.stokAwal} onChange={(e) => setForm({ ...form, stokAwal: +e.target.value })} />
-              </div>
-              <div>
                 <label>Stok minimum</label>
                 <input type="number" min={0} value={form.stokMinimum} onChange={(e) => setForm({ ...form, stokMinimum: +e.target.value })} />
+              </div>
+              <div>
+                <label>Barcode</label>
+                <input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
               </div>
             </div>
 

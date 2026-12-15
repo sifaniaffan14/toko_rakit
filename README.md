@@ -12,6 +12,9 @@ Aplikasi stok toko yang bisa diatur sendiri oleh pemiliknya (kolom tambahan, nan
 - Data barang: tambah, ubah, hapus, cari, filter stok menipis
 - **Kolom tambahan (custom field)**: pemilik membuat kolom sendiri (Teks/Angka/Tanggal/Pilihan, bisa wajib); form barang ikut berubah dan nilainya divalidasi di server
 - Mutasi stok (masuk/keluar/penyesuaian) dalam transaksi dengan row lock, plus riwayat
+- **Sistem modul (plug-n-play)**: pemilik mengaktifkan/mematikan modul di menu Modul; menu modul langsung muncul di sidebar, dan endpoint modul ditolak bila modulnya belum aktif
+- Dashboard, riwayat Stok Masuk/Keluar, Laporan stok (unduh CSV), Template Struk dengan pratinjau, User & Akses (tambah admin/kasir)
+- Modul yang sudah jalan: **Notifikasi stok minimum** (banner di dashboard) dan **Stok Opname**. Modul lain sudah ada di katalog dan bisa diaktifkan, halamannya masih "segera hadir"
 
 ## Menjalankan di komputer kamu
 
@@ -28,7 +31,7 @@ docker compose up -d
 cp apps/api/.env.example apps/api/.env
 #    lalu ganti JWT_SECRET dengan string acak yang panjang
 
-# 4. Buat tabel di database
+# 4. Buat tabel di database (jalankan lagi setiap ada migrasi baru setelah git pull)
 npm run db:migrate
 
 # 5. Jalankan backend & frontend (dua terminal)
@@ -59,6 +62,13 @@ tokorakit/
 │           └── pages/          # Login, Data Barang, Kolom Tambahan
 ```
 
+## Menambah modul baru
+
+1. Tambah entri di `apps/api/src/modul/katalog.ts` (kode, nama, harga, menu sidebar)
+2. Endpoint khusus modul diberi `@ButuhModul('<kode>')`, contohnya `POST /api/stok/opname`
+3. Buat halamannya di `apps/web/src/pages/`, lalu pasang rute di `main.tsx` dengan `<HalamanModul kode="<kode>">`
+4. Kalau modul butuh tabel sendiri, tambahkan di `schema.ts` lalu `npm run db:generate`
+
 ## Mengubah struktur database
 
 1. Edit `apps/api/src/db/schema.ts`
@@ -81,6 +91,12 @@ tokorakit/
 | GET | `/api/satuan`, `/api/kategori` | login |
 | POST | `/api/stok/mutasi` | login |
 | GET | `/api/stok/mutasi?barangId=` | login |
+| POST | `/api/stok/opname` | login, modul `stok_opname` aktif |
+| GET | `/api/modul` | login |
+| PATCH | `/api/modul/:kode` | pemilik |
+| GET | `/api/dashboard` | login |
+| GET/POST/DELETE | `/api/users`, `/api/users/:id` | pemilik |
+| GET/PUT | `/api/pengaturan/struk` | GET login, PUT pemilik |
 
 Contoh body membuat barang:
 
@@ -97,9 +113,8 @@ Contoh body membuat barang:
 
 ## Langkah berikutnya (urutan yang disarankan)
 
-1. **Kelola user toko**: endpoint pemilik untuk menambah admin/kasir
-2. **Import Excel**: pakai SheetJS di frontend, kirim baris ke endpoint batch
-3. **Edit barang & halaman riwayat stok** di frontend
+1. **Import Excel**: pakai SheetJS di frontend, kirim baris ke endpoint batch
+2. **Edit barang** di frontend
+3. **Modul Barcode & label**, lalu **Kasir (POS)**
 4. **PWA**: tambah `vite-plugin-pwa` agar bisa dipasang di layar utama HP
-5. **Sistem modul**: tabel `modul` + `toko_modul`, lalu modul pertama (notifikasi stok minimum)
-6. **Capacitor**: `npm i @capacitor/core @capacitor/cli @capacitor/android`, `npx cap init`, `npx cap add android`; set `VITE_API_URL` ke alamat server produksi
+5. **Capacitor**: `npm i @capacitor/core @capacitor/cli @capacitor/android`, `npx cap init`, `npx cap add android`; set `VITE_API_URL` ke alamat server produksi

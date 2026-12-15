@@ -59,3 +59,60 @@ td.aksi button { background: #f1f5f9; border: 0; border-radius: 6px; padding: 6p
   .split { grid-template-columns: 1fr; }
   table { font-size: 13px; }
 }
+
+/* ---- Menu & modul ---- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
+.kpi span { font-size: 12px; color: #64748b; }
+.kpi b { display: block; font-size: 24px; margin-top: 6px; }
+.kpi b.merah, td.low { color: #dc2626; }
+td.naik { color: #0f766e; font-weight: bold; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.legend { font-size: 12px; color: #64748b; display: flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-left: 8px; }
+.masuk { background: #0f766e; }
+.keluar { background: #f59e0b; }
+.chart { display: flex; gap: 10px; height: 200px; align-items: stretch; }
+.hari { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #64748b; }
+.bars { flex: 1; width: 100%; display: flex; gap: 3px; align-items: flex-end; justify-content: center; border-bottom: 1px solid #cbd5e1; }
+.bar { width: 40%; max-width: 22px; border-radius: 3px 3px 0 0; min-height: 2px; }
+table.mini { font-size: 13px; }
+table.mini td { padding: 9px 4px; }
+.banner { background: #fef3c7; color: #92400e; border-radius: 10px; padding: 11px 14px; font-size: 14px; margin-bottom: 16px; }
+.banner a { color: #0f766e; margin-left: 6px; }
+.banner.hijau { background: #dcfce7; color: #166534; }
+.tagihan { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; text-align: right; }
+.tagihan span { display: block; font-size: 11px; color: #64748b; }
+.tagihan b { font-size: 18px; color: #0f766e; }
+.grid-modul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.mod { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; }
+.mod.on { border-color: #0f766e; box-shadow: 0 0 0 1px #0f766e inset; }
+.mod-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.mod h3 { font-size: 15px; margin: 12px 0 4px; }
+.mod p { font-size: 13px; color: #64748b; flex: 1; }
+.mod-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.harga { font-size: 13px; font-weight: bold; }
+.ic { width: 38px; height: 38px; border-radius: 10px; background: #ccfbf1; color: #0f766e; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+.ic.besar { width: 64px; height: 64px; font-size: 28px; margin: 0 auto 14px; }
+.pill.abu { background: #f1f5f9; color: #64748b; }
+.pill.j-masuk { background: #ccfbf1; color: #0f766e; }
+.pill.j-keluar { background: #fef3c7; color: #92400e; }
+.pill.j-penyesuaian { background: #e0e7ff; color: #3730a3; }
+.tg { width: 42px; height: 24px; border-radius: 12px; background: #cbd5e1; border: 0; position: relative; cursor: pointer; transition: background 0.15s; }
+.tg::after { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 10px; background: #fff; top: 2px; left: 2px; transition: left 0.15s; }
+.tg.on { background: #0f766e; }
+.tg.on::after { left: 20px; }
+.tg:disabled { opacity: 0.5; }
+.kosong { text-align: center; padding: 80px 20px; color: #334155; }
+.kosong h2 { margin-bottom: 8px; }
+.kosong p { margin-bottom: 6px; }
+.kosong code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.ok { color: #0f766e; font-size: 13px; }
+.struk { background: #fff; border: 1px dashed #94a3b8; border-radius: 6px; padding: 18px; font-family: 'Courier New', monospace; font-size: 13px; max-width: 320px; width: 100%; justify-self: start; }
+.struk .c { text-align: center; }
+.struk .b { font-weight: bold; }
+.struk .garis { border-top: 1px dashed #94a3b8; margin: 10px 0; }
+.struk .rr { display: flex; justify-content: space-between; margin-bottom: 6px; }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+}
