@@ -2,7 +2,8 @@ import { Type } from 'class-transformer';
 import { IsInt, IsObject, IsOptional, IsString, Min, MinLength } from 'class-validator';
 
 export class BuatBarangDto {
-  @IsString() @MinLength(1) sku: string;
+  /** Kosongkan untuk SKU otomatis (singkatan kategori + nama + nomor urut). */
+  @IsOptional() @IsString() sku?: string;
   @IsString() @MinLength(1) nama: string;
   @IsOptional() @IsString() barcode?: string;
   @IsOptional() @IsString() kategoriId?: string;

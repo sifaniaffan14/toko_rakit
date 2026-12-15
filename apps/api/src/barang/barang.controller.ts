@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
-import { asc, eq } from 'drizzle-orm';
+import { Body, Controller, Delete, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { and, asc, eq } from 'drizzle-orm';
 import { CurrentUser, Roles, UserAktif } from '../common/decorators';
 import { Db, InjectDb } from '../db/db.module';
 import { kategori, satuan } from '../db/schema';
@@ -57,5 +57,30 @@ export class BarangController {
       .values({ tokoId: u.tokoId, nama: String(nama ?? '').trim() || 'Tanpa nama' })
       .returning();
     return k;
+  }
+
+  @Roles('PEMILIK', 'ADMIN')
+  @Patch('kategori/:id')
+  async ubahKategori(@CurrentUser() u: UserAktif, @Param('id', ParseUUIDPipe) id: string, @Body('nama') nama: string) {
+    const [k] = await this.db
+      .update(kategori)
+      .set({ nama: String(nama ?? '').trim() || 'Tanpa nama' })
+      .where(and(eq(kategori.id, id), eq(kategori.tokoId, u.tokoId)))
+      .returning();
+    if (!k) throw new NotFoundException('Kategori tidak ditemukan');
+    return k;
+  }
+
+  // onDelete: 'set null' di barang.kategoriId -> barang yang memakai kategori ini
+  // otomatis jadi tanpa kategori, tidak perlu pengecekan manual di sini.
+  @Roles('PEMILIK', 'ADMIN')
+  @Delete('kategori/:id')
+  async hapusKategori(@CurrentUser() u: UserAktif, @Param('id', ParseUUIDPipe) id: string) {
+    const res = await this.db
+      .delete(kategori)
+      .where(and(eq(kategori.id, id), eq(kategori.tokoId, u.tokoId)))
+      .returning({ id: kategori.id });
+    if (res.length === 0) throw new NotFoundException('Kategori tidak ditemukan');
+    return { ok: true };
   }
 }

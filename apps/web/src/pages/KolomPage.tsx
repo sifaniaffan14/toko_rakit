@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api, CustomField, TipeField } from '../api';
+import ConfirmModal from './ConfirmModal';
 
 const TIPE: { v: TipeField; label: string }[] = [
   { v: 'TEKS', label: 'Teks' },
@@ -15,6 +16,8 @@ export default function KolomPage() {
   const [opsi, setOpsi] = useState('');
   const [wajib, setWajib] = useState(false);
   const [galat, setGalat] = useState('');
+  const [hapusTarget, setHapusTarget] = useState<CustomField | null>(null);
+  const [hapusGalat, setHapusGalat] = useState('');
 
   const muat = () => api<CustomField[]>('/custom-fields').then(setFields);
   useEffect(() => {
@@ -44,10 +47,16 @@ export default function KolomPage() {
     }
   }
 
-  async function hapus(f: CustomField) {
-    if (!confirm(`Hapus kolom "${f.label}"? Nilai yang sudah tersimpan tidak ikut terhapus.`)) return;
-    await api(`/custom-fields/${f.id}`, { method: 'DELETE' });
-    muat();
+  async function hapus() {
+    if (!hapusTarget) return;
+    try {
+      await api(`/custom-fields/${hapusTarget.id}`, { method: 'DELETE' });
+      setHapusTarget(null);
+      setHapusGalat('');
+      muat();
+    } catch (err) {
+      setHapusGalat((err as Error).message);
+    }
   }
 
   return (
@@ -82,7 +91,14 @@ export default function KolomPage() {
                 </td>
                 <td>{f.wajib ? 'Ya' : 'Tidak'}</td>
                 <td className="aksi">
-                  <button onClick={() => hapus(f)}>Hapus</button>
+                  <button
+                    onClick={() => {
+                      setHapusTarget(f);
+                      setHapusGalat('');
+                    }}
+                  >
+                    Hapus
+                  </button>
                 </td>
               </tr>
             ))}
@@ -121,6 +137,15 @@ export default function KolomPage() {
           <button className="btn">Simpan kolom</button>
         </form>
       </div>
+
+      {hapusTarget && (
+        <ConfirmModal
+          pesan={`Hapus kolom "${hapusTarget.label}"? Nilai yang sudah tersimpan tidak ikut terhapus.`}
+          galat={hapusGalat}
+          onYa={hapus}
+          onBatal={() => setHapusTarget(null)}
+        />
+      )}
     </>
   );
 }
