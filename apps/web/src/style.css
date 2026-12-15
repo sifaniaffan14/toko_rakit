@@ -1,0 +1,61 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+body { background: #f4f7f6; color: #0f172a; }
+input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; font-size: 14px; margin-bottom: 12px; background: #fff; }
+label { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+label.cek { display: flex; gap: 6px; align-items: center; font-size: 13px; color: #334155; margin: 4px 0 12px; }
+label.cek input { width: auto; margin: 0; }
+.btn { background: #0f766e; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.btn.alt { background: #fff; color: #0f766e; border: 1px solid #0f766e; }
+.btn:disabled { opacity: 0.6; }
+.link { background: none; border: 0; color: #0f766e; margin-top: 12px; cursor: pointer; font-size: 13px; }
+.galat { background: #fef2f2; color: #b91c1c; border-radius: 8px; padding: 9px 11px; font-size: 13px; margin-bottom: 12px; }
+.muted { color: #64748b; font-size: 12px; }
+.logo { color: #fff; font-weight: bold; font-size: 18px; }
+.logo span { color: #f59e0b; }
+.logo.big { color: #0f172a; font-size: 24px; margin-bottom: 8px; }
+
+.auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.auth .panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; }
+.auth h2 { margin-bottom: 16px; }
+
+.app { display: flex; min-height: 100vh; }
+.side { width: 220px; background: #0b2e2b; color: #a7c4c0; padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; }
+.side .toko { font-size: 12px; margin: 2px 0 20px; }
+.side a { color: inherit; text-decoration: none; padding: 9px 12px; border-radius: 8px; font-size: 14px; }
+.side a.active { background: #0f766e; color: #fff; }
+.side .grp { font-size: 10px; letter-spacing: 1px; color: #5e8c86; margin: 16px 0 4px 12px; }
+.side .keluar { margin-top: auto; background: none; border: 1px solid #335f5a; color: #a7c4c0; border-radius: 8px; padding: 8px; cursor: pointer; font-size: 12px; }
+.main { flex: 1; padding: 28px 32px; min-width: 0; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.head h2 { font-size: 22px; }
+.sub { font-size: 13px; color: #64748b; margin-top: 4px; }
+.toolbar { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
+.toolbar input { max-width: 360px; margin: 0; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 14px; }
+th { background: #f8fafc; text-align: left; padding: 11px 14px; color: #64748b; font-weight: normal; font-size: 12px; }
+td { padding: 12px 14px; border-top: 1px solid #eef2f1; vertical-align: top; }
+td.low { color: #dc2626; font-weight: bold; }
+td.aksi { white-space: nowrap; text-align: right; }
+td.aksi button { background: #f1f5f9; border: 0; border-radius: 6px; padding: 6px 9px; margin-left: 4px; cursor: pointer; font-size: 12px; }
+.pill { white-space: nowrap; font-size: 11px; padding: 3px 8px; border-radius: 10px; background: #ccfbf1; color: #0f766e; }
+
+.panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+.panel h3 { margin-bottom: 14px; font-size: 16px; }
+.split { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+.modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal .panel { width: 100%; max-width: 480px; max-height: 90vh; overflow: auto; }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row { display: flex; gap: 8px; }
+.kustom { background: #ecfdf5; border: 1px dashed #0f766e; border-radius: 10px; padding: 12px 12px 2px; margin-bottom: 14px; }
+.kustom .t { font-size: 11px; font-weight: bold; color: #0f766e; margin-bottom: 8px; }
+
+@media (max-width: 760px) {
+  .app { flex-direction: column; }
+  .side { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px; }
+  .side .toko, .side .grp { display: none; }
+  .side .keluar { margin: 0 0 0 auto; }
+  .main { padding: 16px; }
+  .split { grid-template-columns: 1fr; }
+  table { font-size: 13px; }
+}
