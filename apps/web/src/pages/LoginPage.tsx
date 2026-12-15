@@ -18,7 +18,7 @@ export default function LoginPage() {
       const body = mode === 'login' ? { email: form.email, password: form.password } : form;
       const s = await api<Sesi>(`/auth/${mode}`, { method: 'POST', body });
       sesi.set(s);
-      nav('/barang');
+      nav('/dashboard');
     } catch (err) {
       setGalat((err as Error).message);
     } finally {

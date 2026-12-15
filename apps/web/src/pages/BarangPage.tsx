@@ -8,7 +8,17 @@ const ScanBarcodeModal = lazy(() => import('./ScanBarcodeModal'));
 
 type Satuan = { id: string; nama: string };
 type Kategori = { id: string; nama: string };
-const kosong = { sku: '', nama: '', barcode: '', satuanId: '', kategoriId: '', hargaJual: 0, stokMinimum: 0, stokAwal: 0 };
+const kosong = {
+  sku: '',
+  nama: '',
+  barcode: '',
+  satuanId: '',
+  kategoriId: '',
+  hargaBeli: 0,
+  hargaJual: 0,
+  stokMinimum: 0,
+  stokAwal: 0,
+};
 
 /**
  * input type="number" tidak otomatis membuang angka 0 di depan selagi diketik
@@ -231,28 +241,19 @@ export default function BarangPage() {
         <div className="modal" onClick={() => setForm(null)}>
           <form className="panel" onClick={(e) => e.stopPropagation()} onSubmit={simpan}>
             <h3>Tambah barang</h3>
-            <div className="dua">
-              <div>
-                <label>SKU</label>
-                <input
-                  value={form.sku}
-                  onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                  placeholder="Kosongkan untuk dibuat otomatis"
-                />
-              </div>
-              <div>
-                <label>Barcode</label>
-                <div className="row">
-                  <input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
-                  <button type="button" className="btn alt" title="Scan pakai kamera" onClick={() => setScanOpen(true)}>
-                    📷
-                  </button>
-                </div>
-              </div>
-            </div>
+            <label>SKU</label>
+            <input
+              value={form.sku}
+              onChange={(e) => setForm({ ...form, sku: e.target.value })}
+              placeholder="Kosongkan untuk dibuat otomatis"
+            />
             <label>Nama barang</label>
             <input value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} required />
             <div className="dua">
+              <div>
+                <label>Harga beli (Rp)</label>
+                <input type="number" min={0} value={form.hargaBeli} onChange={(e) => setForm({ ...form, hargaBeli: bersihkanAngka(e) })} />
+              </div>
               <div>
                 <label>Harga jual (Rp)</label>
                 <input
@@ -262,6 +263,8 @@ export default function BarangPage() {
                   onChange={(e) => setForm({ ...form, hargaJual: bersihkanHarga(e) })}
                 />
               </div>
+            </div>
+            <div className="dua">
               <div>
                 <label>Satuan</label>
                 <select value={form.satuanId} onChange={(e) => setForm({ ...form, satuanId: e.target.value })}>
@@ -272,6 +275,15 @@ export default function BarangPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label>Barcode</label>
+                <div className="row">
+                  <input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
+                  <button type="button" className="btn alt" title="Scan pakai kamera" onClick={() => setScanOpen(true)}>
+                    📷
+                  </button>
+                </div>
               </div>
             </div>
             <div className="dua">

@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgEnum,
+  primaryKey,
   pgTable,
   text,
   timestamp,
@@ -135,6 +136,30 @@ export const mutasiStok = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('mutasi_toko_barang_idx').on(t.tokoId, t.barangId)],
+);
+
+// Modul yang dipasang tiap toko. Katalog modulnya ada di kode (src/modul/katalog.ts).
+export const tokoModul = pgTable(
+  'toko_modul',
+  {
+    tokoId: tokoRef(),
+    modulKode: text('modul_kode').notNull(),
+    aktif: boolean('aktif').notNull().default(true),
+    pengaturan: jsonb('pengaturan').$type<Record<string, unknown>>().notNull().default({}),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.tokoId, t.modulKode] })],
+);
+
+// Pengaturan bebas per toko, mis. kunci "struk" untuk template struk.
+export const pengaturan = pgTable(
+  'pengaturan',
+  {
+    tokoId: tokoRef(),
+    kunci: text('kunci').notNull(),
+    nilai: jsonb('nilai').$type<Record<string, unknown>>().notNull().default({}),
+  },
+  (t) => [primaryKey({ columns: [t.tokoId, t.kunci] })],
 );
 
 // Relasi (untuk query dengan `with`)
